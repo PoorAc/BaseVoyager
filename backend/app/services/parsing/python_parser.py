@@ -47,7 +47,7 @@ def extract_symbols(source_code: str, file_path: str) -> list[CodeSymbol]:
                 CodeSymbol(
                     name=name,
                     qualified_name=".".join(scope),
-                    type=node.type,
+                    type=kind,
                     file_path=file_path,
                     start_line=node.start_point.row + 1,
                     end_line=end_line,
