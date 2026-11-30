@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import tree_sitter_python
 from tree_sitter import Language, Node, Parser
 
+
 # Data class to represent the data returned after a search query in BaseVoyager
 @dataclass
 class CodeSymbol:
@@ -39,9 +40,16 @@ def extract_symbols(source_code: str, file_path: str) -> list[CodeSymbol]:
 
             name = source_bytes[name_node.start_byte:name_node.end_byte].decode("utf-8")
             scope = (*scope, name)
-            end_row, end_column = node.end_point
+            
+            span = node
+            parent = node.parent
+            
+            if parent is not None and parent.type == "decorated_definition":
+                span = parent
+                
+            end_row, end_column = span.end_point
             end_line = end_row if end_column == 0 else end_row + 1
-            snippet = source_bytes[node.start_byte:node.end_byte].decode("utf-8")
+            snippet = source_bytes[span.start_byte:span.end_byte].decode("utf-8")
             
             symbols.append(
                 CodeSymbol(
@@ -49,7 +57,7 @@ def extract_symbols(source_code: str, file_path: str) -> list[CodeSymbol]:
                     qualified_name=".".join(scope),
                     type=kind,
                     file_path=file_path,
-                    start_line=node.start_point.row + 1,
+                    start_line=span.start_point.row + 1,
                     end_line=end_line,
                     source_code=snippet
                 )
